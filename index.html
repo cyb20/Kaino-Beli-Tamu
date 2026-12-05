@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaino Beli Tamu — Farm-Direct Veggies for University Students &amp; Staff</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group" onclick="app.goHome()" role="button" tabindex="0">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#1B4332"/>
+            <path d="M18 8C12 10 9 15.5 10.5 22C12 26 16 28 18 28C20 28 24 26 25.5 22C27 15.5 24 10 18 8Z" fill="#74C69D"/>
+            <path d="M18 11V27M18 17L22.5 13.5M18 21L13.5 17.5" stroke="#1B4332" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Kaino Beli Tamu</div>
+          <div class="brand-sub">Direct from Farmers to Campus</div>
+        </div>
+      </div>
+
+      <!-- Student/Staff & Guest: Campus Hub Selector -->
+      <button type="button" class="hub-pill" id="activeHubPill" onclick="app.openHubModal()" title="Change campus pickup point">
+        <span class="hub-dot"></span>
+        <span id="activeHubLabel">Selecting campus hub...</span>
+        <span class="hub-chevron">▾</span>
+      </button>
+
+      <!-- Student/Staff & Guest: Main Navigation -->
+      <nav class="nav-tabs" id="buyerNavTabs" aria-label="Student & Staff Navigation">
+        <button type="button" class="nav-tab active" data-view="market" onclick="app.switchView('market')">Tamu Market</button>
+        <button type="button" class="nav-tab" data-view="farmers" onclick="app.switchView('farmers')">Our Farmers</button>
+        <button type="button" class="nav-tab" data-view="orders" onclick="app.switchView('orders')">Track Orders</button>
+      </nav>
+
+      <!-- Farmer only: Seller Badge -->
+      <div class="seller-nav-badge hidden" id="farmerNavBadge">
+        <span>🚜 Farmer Seller Workspace</span>
+      </div>
+
+      <div class="header-actions">
+        <div id="authHeaderSlot" class="auth-header-slot"></div>
+
+        <!-- Student/Staff & Guest: Basket Trigger -->
+        <button type="button" class="cart-trigger" id="cartTriggerBtn" onclick="app.toggleCart(true)" aria-label="Open basket">
+          <span class="cart-icon">🧺</span>
+          <span class="cart-text">Basket</span>
+          <span class="cart-badge" id="cartCountBadge">0</span>
+          <span class="cart-total-pill" id="cartTotalBadge">RM 0.00</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Strip -->
+    <div class="mobile-nav" id="buyerMobileNav">
+      <button type="button" class="nav-tab active" data-view="market" onclick="app.switchView('market')">Tamu Market</button>
+      <button type="button" class="nav-tab" data-view="farmers" onclick="app.switchView('farmers')">Our Farmers</button>
+      <button type="button" class="nav-tab" data-view="orders" onclick="app.switchView('orders')">Track Orders</button>
+    </div>
+  </header>
+
+  <main class="container main-shell">
+    <!-- VIEW 0: DEMO ACCOUNT SWITCHER / LOGIN PORTAL PAGE -->
+    <section id="view-landing" class="view">
+      <div class="landing-shell">
+        <div style="margin-bottom:12px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="app.switchView('market')">
+            ← Back to Tamu Market
+          </button>
+        </div>
+
+        <div id="authRedirectNotice" class="active-farm-banner hidden"></div>
+
+        <div class="landing-hero">
+          <div class="hero-eyebrow">🌿 Farm-to-Campus Vegetable Marketplace</div>
+          <h1>Log In or Sign Up to Kaino Beli Tamu</h1>
+          <p>
+            Choose your role below to log in, create an account, or continue with a quick demo account.
+          </p>
+        </div>
+
+        <div class="landing-portals">
+          <!-- Student / Staff Buyer Portal -->
+          <article class="landing-card landing-buyer">
+            <div class="landing-card-icon">🎓</div>
+            <h2>Students &amp; Staff (Buyer)</h2>
+            <p>
+              Log in or sign up to add fresh RM 1.50+ vegetables to your basket, split roommate boxes, and track campus pickup status.
+            </p>
+            <ul class="landing-perks">
+              <li>✓ Browse farm-direct vegetables &amp; saver bundles</li>
+              <li>✓ View verified Sabah farmer profiles</li>
+              <li>✓ Add to cart &amp; track campus order status</li>
+            </ul>
+            <div class="landing-actions">
+              <button type="button" class="btn btn-forest" onclick="app.openAuthModal('student', 'login')">
+                Log In as Student / Staff
+              </button>
+              <button type="button" class="btn btn-outline" onclick="app.openAuthModal('student', 'signup')">
+                Sign Up
+              </button>
+              <button type="button" class="btn-link" onclick="app.continueAsDemo('student')">
+                Instant: Continue as Student →
+              </button>
+            </div>
+          </article>
+
+          <!-- Farmer Seller Portal -->
+          <article class="landing-card landing-seller">
+            <div class="landing-card-icon">🚜</div>
+            <h2>Farmers (Seller)</h2>
+            <p>
+              Log in or register your farm to manage vegetable stocks, add/edit/delete harvest listings, and track incoming student orders for campus delivery.
+            </p>
+            <ul class="landing-perks">
+              <li>✓ Manage live harvest stocks &amp; availability</li>
+              <li>✓ Add, edit, or delete produce listings</li>
+              <li>✓ Track &amp; update student order statuses</li>
+            </ul>
+            <div class="landing-actions">
+              <button type="button" class="btn btn-primary" onclick="app.openAuthModal('farmer', 'login')">
+                Log In as Farmer
+              </button>
+              <button type="button" class="btn btn-outline" onclick="app.openAuthModal('farmer', 'signup')">
+                Register Farm (Sign Up)
+              </button>
+              <button type="button" class="btn-link" onclick="app.continueAsDemo('farmer')">
+                Instant: Continue as Farmer →
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: STUDENT / STAFF BUYER MARKETPLACE (HOMESCREEN) -->
+    <section id="view-market" class="view active">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">🌿 Morning Harvest • Zero Middlemen • Campus Pickup</div>
+          <h1>Fresh Tamu veggies at campus-friendly prices.</h1>
+          <p>
+            <strong>Kaino Beli Tamu</strong> connects university students &amp; staff straight with local farmers in Kundasang, Tamparuli, Papar, and Ranau. Save up to <strong>35%</strong> vs supermarket prices and pick up right at your campus hub.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" onclick="app.filterCategory('Student Saver Bundles')">
+              Shop RM8–RM15 Student Boxes
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="app.switchView('farmers')">
+              Meet the Farmers →
+            </button>
+          </div>
+        </div>
+        <div class="hero-stats-card">
+          <div class="stat-row">
+            <div>
+              <div class="stat-num" id="statProductCount">0</div>
+              <div class="stat-label">Fresh harvests today</div>
+            </div>
+            <div>
+              <div class="stat-num">RM 1.50</div>
+              <div class="stat-label">Greens starting from</div>
+            </div>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-perks">
+            <div>✓ Harvested 5–6 AM on order day</div>
+            <div>✓ Free campus hub drop-off at RM 15+</div>
+            <div>✓ Split-bill calculator for hostel roommates</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="homeAuthSection" class="home-auth-section"></div>
+
+      <!-- Search & Filter Controls -->
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search veggies (e.g. kangkung, sayur manis, cili padi, kubis)..."
+            oninput="app.setSearch(this.value)"
+          />
+        </div>
+
+        <div class="filter-controls">
+          <select id="districtFilter" onchange="app.setDistrict(this.value)" aria-label="Filter by district">
+            <option value="all">All Districts</option>
+          </select>
+
+          <select id="sortFilter" onchange="app.setSort(this.value)" aria-label="Sort produce">
+            <option value="featured">Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="savings">Biggest Savings</option>
+          </select>
+
+          <label class="toggle-chip">
+            <input type="checkbox" id="organicToggle" onchange="app.setOrganicOnly(this.checked)" />
+            <span>Pesticide-Free / Organic</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Category Pills -->
+      <div class="category-strip" id="categoryStrip"></div>
+
+      <!-- Active Cart Farm Lock Banner -->
+      <div class="active-farm-banner hidden" id="activeCartFarmBanner"></div>
+
+      <!-- Active Farmer Filter Banner -->
+      <div class="active-filter-banner hidden" id="farmerFilterBanner">
+        <span id="farmerFilterText"></span>
+        <button type="button" class="btn-link" onclick="app.clearFarmerFilter()">Show all farmers ×</button>
+      </div>
+
+      <!-- Product Grid -->
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <!-- VIEW 2: OUR FARMERS -->
+    <section id="view-farmers" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Local Smallholder Farmers &amp; Youth Co-ops</h2>
+          <p>Every Ringgit goes directly to the growers who harvested your food this morning.</p>
+        </div>
+      </div>
+      <div class="farmers-grid" id="farmersGrid"></div>
+    </section>
+
+    <!-- VIEW 3: TRACK ORDERS -->
+    <section id="view-orders" class="view">
+      <div class="section-head">
+        <div>
+          <h2>Campus Order Tracker</h2>
+          <p>Track your fresh produce from the farm harvest to your campus Tamu pickup hub.</p>
+        </div>
+        <div class="order-lookup-box">
+          <input type="text" id="orderLookupInput" placeholder="Enter Order Code (e.g. KBT-2026-1001)" />
+          <button type="button" class="btn btn-primary" onclick="app.lookupOrder()">Track</button>
+          <button type="button" class="btn btn-ghost" onclick="app.resetOrderLookup()">All Recent</button>
+        </div>
+      </div>
+      <div class="orders-list" id="ordersList"></div>
+    </section>
+
+    <!-- VIEW 4: FARMER PORTAL (ONLY AFTER CONTINUE AS FARMER) -->
+    <section id="view-farmer-portal" class="view">
+      <div id="farmerPortalWorkspace">
+        <div class="portal-header">
+          <div>
+            <div class="hero-eyebrow">🚜 Farmer Seller Dashboard</div>
+            <h2>Stocks Management, Listings &amp; Order Tracking</h2>
+            <p>Add, edit, or delete vegetable listings, update harvest stocks, and track campus orders.</p>
+          </div>
+          <div class="portal-account-bar" id="portalAccountBar"></div>
+        </div>
+
+        <div class="portal-stats" id="portalStats"></div>
+
+        <div class="portal-grid">
+          <!-- Left: Add / Edit Harvest Form -->
+          <div class="portal-card">
+            <div class="portal-card-head">
+              <h3 id="productFormTitle">Add New Harvest Listing</h3>
+              <button type="button" class="btn-link hidden" id="cancelEditBtn" onclick="app.resetProductForm()">Cancel edit</button>
+            </div>
+            <form id="productForm" onsubmit="app.handleSaveProduct(event)" class="stack-form">
+              <input type="hidden" id="prodId" value="" />
+              <div class="form-row-2">
+                <label>
+                  <span>Vegetable / Bundle Name *</span>
+                  <input type="text" id="prodName" required placeholder="e.g. Cameron Highland Broccoli" />
+                </label>
+                <label>
+                  <span>Local / Malay Name</span>
+                  <input type="text" id="prodLocalName" placeholder="e.g. Brokoli Segar" />
+                </label>
+              </div>
+
+              <div class="form-row-3">
+                <label>
+                  <span>Category *</span>
+                  <select id="prodCategory" required>
+                    <option value="Leafy Greens">Leafy Greens</option>
+                    <option value="Highland & Roots">Highland &amp; Roots</option>
+                    <option value="Fruiting Veggies">Fruiting Veggies</option>
+                    <option value="Herbs & Spices">Herbs &amp; Spices</option>
+                    <option value="Student Saver Bundles">Student Saver Bundles</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Price (RM) *</span>
+                  <input type="number" id="prodPrice" step="0.10" min="0.50" required placeholder="2.50" />
+                </label>
+                <label>
+                  <span>Market Ref (RM)</span>
+                  <input type="number" id="prodMarketPrice" step="0.10" min="0.50" placeholder="3.80" />
+                </label>
+              </div>
+
+              <div class="form-row-3">
+                <label>
+                  <span>Unit / Pack Size *</span>
+                  <input type="text" id="prodUnit" required placeholder="300g bunch" />
+                </label>
+                <label>
+                  <span>Stock Qty *</span>
+                  <input type="number" id="prodStock" min="0" required placeholder="25" />
+                </label>
+                <label>
+                  <span>Icon</span>
+                  <select id="prodIcon">
+                    <option value="leafy">Leafy Greens</option>
+                    <option value="kangkung">Kangkung</option>
+                    <option value="sawi">Sawi / Mustard</option>
+                    <option value="spinach">Spinach / Bayam</option>
+                    <option value="cabbage">Cabbage</option>
+                    <option value="carrot">Carrot / Root</option>
+                    <option value="tomato">Tomato</option>
+                    <option value="okra">Okra / Bendi</option>
+                    <option value="eggplant">Eggplant / Terung</option>
+                    <option value="beans">Long Beans</option>
+                    <option value="chilli">Chilli &amp; Herbs</option>
+                    <option value="corn">Sweet Corn</option>
+                    <option value="bundle">Student Saver Box</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>
+                <span>Harvest Freshness Note</span>
+                <input type="text" id="prodHarvestNote" placeholder="e.g. Harvested 5:30 AM today" value="Harvested fresh this morning" />
+              </label>
+
+              <div class="image-upload-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <span style="font-size:0.82rem;font-weight:700;color:var(--ink);">Produce Picture (Local Preview / Sample Image)</span>
+                  <button type="button" class="btn-link hidden" id="clearProdImageBtn" onclick="app.clearProductImage()">Remove picture</button>
+                </div>
+                <input type="file" id="prodImageFile" accept="image/png,image/jpeg,image/webp,image/gif" onchange="app.previewProductFile(event)" />
+                <input type="url" id="prodImageUrl" placeholder="Or paste picture URL (https://...)" oninput="app.previewProductUrl(this.value)" />
+                <div class="sample-img-row" id="sampleImageChips"></div>
+                <div class="image-preview-wrap hidden" id="prodImagePreviewWrap">
+                  <img id="prodImagePreview" src="" alt="Produce preview" class="image-preview-img" />
+                </div>
+              </div>
+
+              <label>
+                <span>Cooking Tip / Description</span>
+                <textarea id="prodDesc" rows="2" placeholder="Short tip on how to cook or store this vegetable..."></textarea>
+              </label>
+
+              <div class="form-row-2">
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="prodOrganic" />
+                  <span>Pesticide-free / Organic</span>
+                </label>
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="prodActive" checked />
+                  <span>Visible in Market (Active)</span>
+                </label>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-block" id="saveProdBtn">Publish to Tamu Market</button>
+            </form>
+          </div>
+
+          <!-- Right: Stocks Management + Order Tracking -->
+          <div class="portal-right-stack">
+            <div class="portal-card">
+              <div class="portal-card-head">
+                <h3>Stocks Management (Edit / Delete)</h3>
+                <span class="muted-small" id="portalListingCount">0 items</span>
+              </div>
+              <div class="portal-listings" id="portalListings"></div>
+            </div>
+
+            <div class="portal-card">
+              <div class="portal-card-head">
+                <h3>Order Tracking &amp; Status Updates</h3>
+                <select id="portalOrderFilter" onchange="app.setPortalOrderFilter(this.value)" class="portal-filter-select" aria-label="Filter orders by status">
+                  <option value="all">All Orders</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Harvested at Farm">Harvested at Farm</option>
+                  <option value="At Campus Tamu Hub">At Campus Tamu Hub</option>
+                  <option value="Picked Up">Picked Up</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="muted-small" id="portalOrderCount" style="margin-bottom:10px;">0 orders</div>
+              <div class="portal-orders" id="portalOrders"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CART & CHECKOUT SLIDE-OVER DRAWER -->
+  <div class="drawer-backdrop hidden" id="cartBackdrop" onclick="app.toggleCart(false)"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Basket">
+    <div class="drawer-head">
+      <div>
+        <h3>Your Tamu Basket</h3>
+        <div class="muted-small" id="drawerHubHint">Direct farm pricing</div>
+      </div>
+      <button type="button" class="icon-close" onclick="app.toggleCart(false)" aria-label="Close basket">✕</button>
+    </div>
+
+    <div class="drawer-body" id="cartBody"></div>
+  </aside>
+
+  <!-- DUAL-ROLE AUTH MODAL (STUDENT/STAFF BUYER vs FARMER SELLER) -->
+  <div class="modal-backdrop hidden" id="authModal">
+    <div class="modal-card modal-auth">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Sign In to Kaino Beli Tamu</h3>
+        <button type="button" class="icon-close" onclick="app.closeModals()">✕</button>
+      </div>
+
+      <div class="auth-role-tabs" role="tablist">
+        <button type="button" class="auth-role-tab active" id="roleTabStudent" onclick="app.setAuthRole('student')">
+          <span class="role-icon">🎓</span>
+          <div>
+            <div class="role-name">Student / Staff (Buyer)</div>
+            <div class="role-sub">Buy veggies &amp; track orders</div>
+          </div>
+        </button>
+        <button type="button" class="auth-role-tab" id="roleTabFarmer" onclick="app.setAuthRole('farmer')">
+          <span class="role-icon">🚜</span>
+          <div>
+            <div class="role-name">Farmer (Seller)</div>
+            <div class="role-sub">Manage stocks &amp; orders</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="auth-mode-switch">
+        <button type="button" class="auth-mode-btn active" id="authModeLogin" onclick="app.setAuthMode('login')">Log In</button>
+        <button type="button" class="auth-mode-btn" id="authModeSignup" onclick="app.setAuthMode('signup')">Sign Up</button>
+      </div>
+
+      <div id="authErrorBox" class="auth-error hidden"></div>
+
+      <!-- LOG IN FORM -->
+      <form id="authLoginForm" onsubmit="app.handleLogin(event)" class="stack-form">
+        <label>
+          <span>Email Address *</span>
+          <input type="email" id="loginEmail" required placeholder="you@example.com" />
+        </label>
+        <label>
+          <span>Password *</span>
+          <input type="password" id="loginPassword" required placeholder="Enter your password" />
+        </label>
+
+        <div class="demo-fill-bar" id="demoLoginHint"></div>
+
+        <button type="submit" class="btn btn-forest btn-block" id="loginSubmitBtn">Log In</button>
+        <button type="button" class="btn btn-outline btn-block" id="instantDemoBtn" onclick="app.continueAsDemo(app.state.authRole)">
+          One-Tap: Continue as Student
+        </button>
+      </form>
+
+      <!-- SIGN UP FORM -->
+      <form id="authSignupForm" onsubmit="app.handleSignup(event)" class="stack-form hidden">
+        <div class="form-row-2">
+          <label>
+            <span>Full Name *</span>
+            <input type="text" id="signupName" required placeholder="e.g. Amirul Hakim" />
+          </label>
+          <label>
+            <span>WhatsApp / Phone *</span>
+            <input type="tel" id="signupPhone" required placeholder="e.g. 011-23456789" />
+          </label>
+        </div>
+
+        <div class="form-row-2">
+          <label>
+            <span>Email Address *</span>
+            <input type="email" id="signupEmail" required placeholder="e.g. amirul@ums.edu.my" />
+          </label>
+          <label>
+            <span>Password (min 6 chars) *</span>
+            <input type="password" id="signupPassword" required minlength="6" placeholder="Create password" />
+          </label>
+        </div>
+
+        <div id="signupStudentFields" class="stack-form">
+          <div class="form-row-2">
+            <label>
+              <span>Matric / Staff ID</span>
+              <input type="text" id="signupMatric" placeholder="e.g. BS24110099 / STF-102" />
+            </label>
+            <label>
+              <span>Default Campus Pickup Hub</span>
+              <select id="signupHub"></select>
+            </label>
+          </div>
+        </div>
+
+        <div id="signupFarmerFields" class="stack-form hidden">
+          <div class="form-row-2">
+            <label>
+              <span>Farm / Co-op Name *</span>
+              <input type="text" id="signupFarmName" placeholder="e.g. Kebun Kiulu Segar" />
+            </label>
+            <label>
+              <span>District *</span>
+              <input type="text" id="signupDistrict" placeholder="e.g. Kundasang / Tuaran" />
+            </label>
+          </div>
+          <label>
+            <span>Farming Method</span>
+            <select id="signupMethod">
+              <option value="Pesticide-Free">Pesticide-Free</option>
+              <option value="Low-Pesticide">Low-Pesticide</option>
+              <option value="GAP Certified">GAP Certified</option>
+              <option value="Naturally Grown">Naturally Grown</option>
+            </select>
+          </label>
+          <label>
+            <span>Short Farm Bio</span>
+            <textarea id="signupBio" rows="2" placeholder="Tell students &amp; staff about your farm..."></textarea>
+          </label>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" id="signupSubmitBtn">Sign Up &amp; Continue</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CAMPUS HUB MODAL -->
+  <div class="modal-backdrop hidden" id="hubModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Select Your Campus Tamu Hub</h3>
+        <button type="button" class="icon-close" onclick="app.closeModals()">✕</button>
+      </div>
+      <p class="muted-small">Farmers drop off chilled harvest crates directly at your hostel or campus centre. Free delivery for orders RM 15.00 and above!</p>
+      <div class="hub-list" id="hubModalList"></div>
+    </div>
+  </div>
+
+  <!-- FARMER PROFILE MODAL -->
+  <div class="modal-backdrop hidden" id="farmerModal">
+    <div class="modal-card modal-wide" id="farmerModalContent"></div>
+  </div>
+
+  <!-- 1-FARM-AT-A-TIME SWITCH MODAL -->
+  <div class="modal-backdrop hidden" id="farmSwitchModal">
+    <div class="modal-card" id="farmSwitchModalContent"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Kaino Beli Tamu</strong> — Direct Farm-to-Campus Vegetable Marketplace.
+      </div>
+      <div class="muted-small">Static GitHub Pages Edition • Demo accounts &amp; localStorage persistence</div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
